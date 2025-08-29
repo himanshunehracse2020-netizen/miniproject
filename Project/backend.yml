@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datacontainer
+spec:
+  replicas: 1   # scale to 2 pods
+  selector:
+    matchLabels:
+      app: datacontainer
+  template:
+    metadata:
+      labels:
+        app: datacontainer
+    spec:
+      containers:
+        - name: datacontainer
+          image: dataimage:latest
+          imagePullPolicy: IfNotPresent
+          # If your container serves on a different port (e.g., 4200), change this:
+          ports:
+            - containerPort: 5200
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: datacontainer-svc
+spec:
+  selector:
+    app: datacontainer
+  ports:
+    - protocol: TCP
+      port: 5200        # service port
+      targetPort: 5200  # must match containerPort above
+      nodePort: 30001 
+  type: NodePort

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moviecontainer
+spec:
+  replicas: 2   # scale to 2 pods
+  selector:
+    matchLabels:
+      app: moviecontainer
+  template:
+    metadata:
+      labels:
+        app: moviecontainer
+    spec:
+      containers:
+        - name: moviecontainer
+          image: movieimage:latest
+          imagePullPolicy: IfNotPresent
+          # If your container serves on a different port (e.g., 4200), change this:
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: moviecontainer-svc
+spec:
+  selector:
+    app: moviecontainer
+  ports:
+    - protocol: TCP
+      port: 80        # service port
+      targetPort: 80  # must match containerPort above
+      nodePort: 30002 # choose any free port in 30000-32767
+  type: NodePort

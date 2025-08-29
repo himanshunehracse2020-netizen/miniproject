@@ -1,0 +1,30 @@
+services:
+    
+    dataservice:
+       image: dataimage
+       container_name: datacontainer   
+       ports:
+          - "5000:5200"
+       
+       volumes:
+          - ./instance:/app/instance
+       networks:
+          - mynetwork
+       
+    angularservice:
+       image: movieimage
+       container_name: moviecontainer
+      
+       ports:
+          - "4200:80"
+       
+       depends_on:
+          - dataservice
+       
+       networks:
+          - mynetwork
+    
+networks:
+    mynetwork:
+          driver: bridge   
+       
